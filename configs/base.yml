@@ -273,6 +273,12 @@ retired_models:
       aliases:
         - o4-mini-2025-04-16
   anthropic:
+    "claude-sonnet-4-5":
+      retired_date: "2026-11-30"
+      replacement: claude-sonnet-5-5
+      aliases:
+        - claude-sonnet-4-5-20250929
+        - claude-sonnet-4.5
     "claude-opus-4-1":
       retired_date: "2026-08-05"
       replacement: claude-opus-4-8
@@ -1287,6 +1293,8 @@ providers:
           cache_write: 6.25
       "claude-opus-4-5":
         enabled: true
+        deprecated: true # announced 2026-11-23; vendor retirement 2027-01-22
+        replacement: "claude-opus-5-5"
         aliases: ["claude-opus-4.5", "claude-opus-4-5-20251101"]
         limits:
           tokens_per_minute: 40_000
@@ -1344,26 +1352,6 @@ providers:
           requests_per_day: 1_440_000
           burst_tokens: 8_000
           burst_requests: 100
-        pricing:
-          input: 3.00
-          output: 15.00
-          cache_read: 0.30
-          cache_write: 3.75
-      "claude-sonnet-4-5":
-        enabled: true
-        deprecated: true # announced 2026-09-30; vendor retirement 2026-11-30
-        replacement: "claude-sonnet-5-5"
-        aliases: ["claude-sonnet-4-5-20250929", "claude-sonnet-4.5"]
-        limits:
-          tokens_per_minute: 80_000
-          requests_per_minute: 1_000
-          tokens_per_day: 1_920_000
-          requests_per_day: 1_440_000
-          burst_tokens: 8_000
-          burst_requests: 100
-        # The >200K long-context tier (6.00/22.50) was removed when Anthropic
-        # retired the 1M-context beta on 2026-04-30; requests >200K tokens on
-        # Sonnet 4.5 now return a 400 error, so the tier is unreachable.
         pricing:
           input: 3.00
           output: 15.00
@@ -1712,13 +1700,14 @@ providers:
               cache_read: 0.20
               cache_write: 5.00
       # Claude Sonnet 5.5 on Bedrock (launch 2026-09-28, audit-10-05-2026). AWS
-      # card: bedrock-runtime takes the us./eu./au. geo or global.* profile ids
-      # (au. added on the card by 2026-10-12; no jp./in. yet); the bare id is
-      # Mantle-only (mirrored under bedrock-mantle).
+      # card: bedrock-runtime takes the us./ca./eu./au. geo or global.* profile
+      # ids (au. added by 2026-10-12, ca. added by 2026-11-30; no jp./in. yet);
+      # the bare id is Mantle-only (mirrored under bedrock-mantle).
       "us.anthropic.claude-sonnet-5-5":
         enabled: true
         aliases:
           [
+            "ca.anthropic.claude-sonnet-5-5",
             "eu.anthropic.claude-sonnet-5-5",
             "au.anthropic.claude-sonnet-5-5",
             "global.anthropic.claude-sonnet-5-5",
