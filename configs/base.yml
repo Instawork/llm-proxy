@@ -273,6 +273,12 @@ retired_models:
       aliases:
         - o4-mini-2025-04-16
   anthropic:
+    "claude-sonnet-4-5":
+      retired_date: "2026-11-30"
+      replacement: claude-sonnet-5-5
+      aliases:
+        - claude-sonnet-4-5-20250929
+        - claude-sonnet-4.5
     "claude-opus-4-1":
       retired_date: "2026-08-05"
       replacement: claude-opus-4-8
@@ -323,6 +329,27 @@ retired_models:
         - claude-3-haiku-20240307
         - claude-haiku
   gemini:
+    # Effective 2026-12-01 Google shut down Gemini 2.5 Pro and Flash (removed
+    # from pricing page; upstream auto-routes to gemini-3.8-flash and
+    # gemini-3.5-flash-lite). Coordinate merging with finch's removal PR.
+    "gemini-2.5-pro":
+      retired_date: "2026-12-01"
+      replacement: gemini-3.8-flash
+      aliases:
+        - gemini-pro-2.5
+        - gemini-2-5-pro
+    "gemini-2.5-flash":
+      retired_date: "2026-12-01"
+      replacement: gemini-3.5-flash-lite
+      aliases:
+        - gemini-flash-2.5
+        - gemini-2-5-flash
+        - gemini-2.5-flash-preview-05-20
+    "gemini-2.5-flash-thinking":
+      retired_date: "2026-12-01"
+      replacement: gemini-3.5-flash-lite
+      aliases:
+        - gemini-flash-2.5-thinking
     "gemini-2.0-flash":
       retired_date: "2026-06-01"
       replacement: gemini-3.5-flash
@@ -404,7 +431,7 @@ providers:
       "gpt-5":
         enabled: true
         deprecated: true # snapshot gpt-5-2025-08-07 shuts down 2026-12-11
-        replacement: "gpt-6.1-sol" # deprecations page 2026-11-16 (was gpt-5.6-sol)
+        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07 (was gpt-6.1-sol)
         aliases: ["gpt-5-2025-08-07"]
         limits:
           tokens_per_minute: 450_000
@@ -520,7 +547,7 @@ providers:
       "o3":
         enabled: true
         deprecated: true # snapshot o3-2025-04-16 shuts down 2026-12-11
-        replacement: "gpt-6.1-sol" # deprecations page 2026-11-16 (was gpt-5.6-sol)
+        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07 (was gpt-6.1-sol)
         aliases: ["o3-2025-04-16"]
         limits:
           tokens_per_minute: 40_000
@@ -536,7 +563,7 @@ providers:
       "o3-pro":
         enabled: true
         deprecated: true # snapshot o3-pro-2025-06-10 shuts down 2026-12-11
-        replacement: "gpt-6.1-sol" # deprecations page 2026-11-16: gpt-6.1-sol with reasoning.mode: pro (was gpt-5.6-sol)
+        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07: gpt-6.2-sol with reasoning.mode: pro (was gpt-6.1-sol)
         aliases: ["o3-pro-2025-04-16", "o3-pro-2025-06-10"]
         limits:
           tokens_per_minute: 40_000
@@ -674,12 +701,10 @@ providers:
           requests_per_day: 7_200_000
           burst_tokens: 45_000
           burst_requests: 500
-        # List price. The 4.00/20.00 (>272K 8.00/30.00) promo running since
-        # 2026-08-21 now ends 2026-11-30 (pricing page: "available until
-        # November 30, 2026"; was "at least through 2026-11-21"), so it is
-        # intentionally not encoded here. The pricing page prints only the
-        # promo cached rate (0.40, >272K 0.80); cache_read is that rate at the
-        # same 20% discount, i.e. 10% of list input like the rest of 5.6.
+        # Standard list price. The 4.00/20.00 (>272K 8.00/30.00) promo ended
+        # 2026-11-30 and standard list rates ($5/$30, cached $0.50, 30m cache
+        # write $6.25; >272K $10/$45, cached $1.00, 30m write $12.50) are now
+        # printed verbatim on pricing.md and models/gpt-5.6-sol.md.
         pricing:
           - threshold: 272_000
             input: 5.00
@@ -824,6 +849,56 @@ providers:
           - threshold: 0 # Fallback for prompts > 272k input tokens
             input: 2.00
             output: 7.50
+      # GPT-6.2 Astra / Sol (released 2026-11-17, audit-11-23-2026). Cards list
+      # the bare id as the only snapshot. Standard list (pricing.md): Astra
+      # $8/$40, cached $0.40, 30-min cache write $10; Sol $2/$10, cached $0.10,
+      # cache write $2.50. Both cards: "For requests with more than 272K input
+      # tokens, input and cache rates double and output costs 1.5 times the
+      # short-context rate for the full request." Ultrafast (3x through
+      # 2027-02-28, then 6x) and background windows (-30%/-40%) are service
+      # tiers, not list. Limits mirror gpt-6-astra / gpt-6.1-sol.
+      "gpt-6.2-astra":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 450_000
+          requests_per_minute: 5_000
+          tokens_per_day: 10_800_000
+          requests_per_day: 7_200_000
+          burst_tokens: 45_000
+          burst_requests: 500
+        pricing:
+          - threshold: 272_000
+            input: 8.00
+            output: 40.00
+            cache_read: 0.40
+            cache_write: 10.00
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 16.00
+            output: 60.00
+            cache_read: 0.80
+            cache_write: 20.00
+      "gpt-6.2-sol":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 450_000
+          requests_per_minute: 5_000
+          tokens_per_day: 10_800_000
+          requests_per_day: 7_200_000
+          burst_tokens: 45_000
+          burst_requests: 500
+        pricing:
+          - threshold: 272_000
+            input: 2.00
+            output: 10.00
+            cache_read: 0.10
+            cache_write: 2.50
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 4.00
+            output: 15.00
+            cache_read: 0.20
+            cache_write: 5.00
       "gpt-6-luna":
         enabled: true
         aliases: []
@@ -933,7 +1008,7 @@ providers:
       "gpt-5.3-codex":
         enabled: true
         deprecated: true # announced 2026-10-01; vendor shutdown 2027-04-01
-        replacement: "gpt-6-sol"
+        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07 (was gpt-6-sol)
         aliases: []
         limits:
           tokens_per_minute: 450_000
@@ -992,7 +1067,7 @@ providers:
       "gpt-5.1":
         enabled: true
         deprecated: true # announced 2026-10-01; vendor shutdown 2027-04-01
-        replacement: "gpt-6-sol"
+        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07 (was gpt-6-sol)
         aliases: ["gpt-5.1-2025-11-13"]
         limits:
           tokens_per_minute: 450_000
@@ -1008,7 +1083,7 @@ providers:
       "gpt-5-pro":
         enabled: true
         deprecated: true # snapshot gpt-5-pro-2025-10-06 shuts down 2026-12-11
-        replacement: "gpt-6.1-sol" # deprecations page 2026-11-16: gpt-6.1-sol with reasoning.mode: pro (was gpt-5.6-sol)
+        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07: gpt-6.2-sol with reasoning.mode: pro (was gpt-6.1-sol)
         aliases: ["gpt-5-pro-2025-08-07", "gpt-5-pro-2025-10-06"]
         limits:
           tokens_per_minute: 450_000
@@ -1237,6 +1312,8 @@ providers:
           cache_write: 6.25
       "claude-opus-4-5":
         enabled: true
+        deprecated: true # announced 2026-11-23; vendor retirement 2027-01-22
+        replacement: "claude-opus-5-5"
         aliases: ["claude-opus-4.5", "claude-opus-4-5-20251101"]
         limits:
           tokens_per_minute: 40_000
@@ -1294,26 +1371,6 @@ providers:
           requests_per_day: 1_440_000
           burst_tokens: 8_000
           burst_requests: 100
-        pricing:
-          input: 3.00
-          output: 15.00
-          cache_read: 0.30
-          cache_write: 3.75
-      "claude-sonnet-4-5":
-        enabled: true
-        deprecated: true # announced 2026-09-30; vendor retirement 2026-11-30
-        replacement: "claude-sonnet-5-5"
-        aliases: ["claude-sonnet-4-5-20250929", "claude-sonnet-4.5"]
-        limits:
-          tokens_per_minute: 80_000
-          requests_per_minute: 1_000
-          tokens_per_day: 1_920_000
-          requests_per_day: 1_440_000
-          burst_tokens: 8_000
-          burst_requests: 100
-        # The >200K long-context tier (6.00/22.50) was removed when Anthropic
-        # retired the 1M-context beta on 2026-04-30; requests >200K tokens on
-        # Sonnet 4.5 now return a 400 error, so the tier is unreachable.
         pricing:
           input: 3.00
           output: 15.00
@@ -1662,13 +1719,14 @@ providers:
               cache_read: 0.20
               cache_write: 5.00
       # Claude Sonnet 5.5 on Bedrock (launch 2026-09-28, audit-10-05-2026). AWS
-      # card: bedrock-runtime takes the us./eu./au. geo or global.* profile ids
-      # (au. added on the card by 2026-10-12; no jp./in. yet); the bare id is
-      # Mantle-only (mirrored under bedrock-mantle).
+      # card: bedrock-runtime takes the us./ca./eu./au. geo or global.* profile
+      # ids (au. added by 2026-10-12, ca. added by 2026-11-30; no jp./in. yet);
+      # the bare id is Mantle-only (mirrored under bedrock-mantle).
       "us.anthropic.claude-sonnet-5-5":
         enabled: true
         aliases:
           [
+            "ca.anthropic.claude-sonnet-5-5",
             "eu.anthropic.claude-sonnet-5-5",
             "au.anthropic.claude-sonnet-5-5",
             "global.anthropic.claude-sonnet-5-5",
@@ -1797,6 +1855,11 @@ providers:
       # bills OpenAI list, so the two profiles are separate entries. Both carry
       # the 5.6-generation >272K tier (2x input / 1.5x output, whole request).
       # Sol/Terra/Luna GA 2026-07-13, Astra 2026-09-08 (audit-09-14-2026).
+      # GPT-5.6 Sol on Bedrock: promo ended 2026-11-30 / 2026-12-01. Model card
+      # HTML still shows stale $4.40/$22.00, while the first-party AWS Price
+      # List API (AmazonBedrockFoundationModels us-east-1, 20261203074512) bills
+      # post-promo list rates ($5.50/$33.00 Geo, $5.00/$30.00 Global; >272K
+      # $11.00/$49.50 Geo, $10.00/$45.00 Global) plus prompt caching.
       "us.openai.gpt-5.6-sol":
         enabled: true
         aliases: []
@@ -1809,11 +1872,15 @@ providers:
           burst_requests: 100
         pricing:
           - threshold: 272_000
-            input: 4.40
-            output: 22.00
-          - threshold: 0 # Fallback for prompts > 272k input tokens
-            input: 8.80
+            input: 5.50
             output: 33.00
+            cache_read: 0.55
+            cache_write: 6.875
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 11.00
+            output: 49.50
+            cache_read: 1.10
+            cache_write: 13.75
       "global.openai.gpt-5.6-sol":
         enabled: true
         aliases: []
@@ -1826,11 +1893,15 @@ providers:
           burst_requests: 100
         pricing:
           - threshold: 272_000
-            input: 4.00
-            output: 20.00
-          - threshold: 0 # Fallback for prompts > 272k input tokens
-            input: 8.00
+            input: 5.00
             output: 30.00
+            cache_read: 0.50
+            cache_write: 6.25
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 10.00
+            output: 45.00
+            cache_read: 1.00
+            cache_write: 12.50
       # in.* is the India geo profile; same geo price as us.*.
       "us.openai.gpt-5.6-terra":
         enabled: true
@@ -2047,6 +2118,97 @@ providers:
           - threshold: 0 # Fallback for prompts > 272k input tokens
             input: 2.00
             output: 7.50
+      # GPT-6.2 Astra / Sol (Bedrock launch 2026-11-17, audit-11-23-2026): same
+      # card shape as gpt-6.1-sol — bedrock-runtime offers only the us./global.
+      # profiles (In-Region "Not supported"), US Geo CRIS at OpenAI list +10%,
+      # Global CRIS at list, >272K tier at 2x input / 1.5x output. The cards
+      # print cache rates (Geo: Astra $0.44 read / $11.00 30-min write, Sol
+      # $0.11 / $2.75; Global: $0.40 / $10.00, $0.10 / $2.50; both 2x >272K),
+      # so they are encoded here unlike the older OpenAI-on-Bedrock entries.
+      "us.openai.gpt-6.2-astra":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 8.80
+            output: 44.00
+            cache_read: 0.44
+            cache_write: 11.00
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 17.60
+            output: 66.00
+            cache_read: 0.88
+            cache_write: 22.00
+      "global.openai.gpt-6.2-astra":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 8.00
+            output: 40.00
+            cache_read: 0.40
+            cache_write: 10.00
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 16.00
+            output: 60.00
+            cache_read: 0.80
+            cache_write: 20.00
+      "us.openai.gpt-6.2-sol":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 2.20
+            output: 11.00
+            cache_read: 0.11
+            cache_write: 2.75
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 4.40
+            output: 16.50
+            cache_read: 0.22
+            cache_write: 5.50
+      "global.openai.gpt-6.2-sol":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 2.00
+            output: 10.00
+            cache_read: 0.10
+            cache_write: 2.50
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 4.00
+            output: 15.00
+            cache_read: 0.20
+            cache_write: 5.00
       "us.openai.gpt-6-luna":
         enabled: true
         aliases: []
@@ -2081,6 +2243,138 @@ providers:
           - threshold: 0 # Fallback for prompts > 272k input tokens
             input: 0.20
             output: 0.75
+      # Daybreak 6th-gen OpenAI models on Bedrock (launched 2026-12-01, gated
+      # behind OpenAI Trusted Access for Cyber). All three expose Geo (us.*),
+      # Global (global.*), and Mantle (openai.*) in us-east-1 with 1,050,000
+      # context, >272K tier (2x input / 1.5x output), and prompt caching
+      # (10% cache_read, 125% cache_write). Verified verbatim via AWS model
+      # cards and AWS Price List API (AmazonBedrockFoundationModels 20261203074512).
+      "us.openai.gpt-6-cyber":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 22.00
+            output: 110.00
+            cache_read: 2.20
+            cache_write: 27.50
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 44.00
+            output: 165.00
+            cache_read: 4.40
+            cache_write: 55.00
+      "global.openai.gpt-6-cyber":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 20.00
+            output: 100.00
+            cache_read: 2.00
+            cache_write: 25.00
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 40.00
+            output: 150.00
+            cache_read: 4.00
+            cache_write: 50.00
+      "us.openai.gpt-daybreak-blue-6-sol":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 2.20
+            output: 11.00
+            cache_read: 0.22
+            cache_write: 2.75
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 4.40
+            output: 16.50
+            cache_read: 0.44
+            cache_write: 5.50
+      "global.openai.gpt-daybreak-blue-6-sol":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 2.00
+            output: 10.00
+            cache_read: 0.20
+            cache_write: 2.50
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 4.00
+            output: 15.00
+            cache_read: 0.40
+            cache_write: 5.00
+      "us.openai.gpt-daybreak-blue-6-luna":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 100_000
+          requests_per_minute: 1_000
+          tokens_per_day: 2_400_000
+          requests_per_day: 1_440_000
+          burst_tokens: 10_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 0.11
+            output: 0.55
+            cache_read: 0.011
+            cache_write: 0.1375
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 0.22
+            output: 0.825
+            cache_read: 0.022
+            cache_write: 0.275
+      "global.openai.gpt-daybreak-blue-6-luna":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 100_000
+          requests_per_minute: 1_000
+          tokens_per_day: 2_400_000
+          requests_per_day: 1_440_000
+          burst_tokens: 10_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 0.10
+            output: 0.50
+            cache_read: 0.01
+            cache_write: 0.125
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 0.20
+            output: 0.75
+            cache_read: 0.02
+            cache_write: 0.25
 
   # ---------------------------------------------------------------------------
   # AWS BEDROCK MANTLE PROVIDER (OpenAI-compatible API + task-role SigV4)
@@ -2129,16 +2423,22 @@ providers:
       # any locale; its card is the only source. No project_id: whether these
       # SKUs allow zero-data-retention is not in the audit, so the account-level
       # retention policy stays in force until confirmed.
+      # Promo ended 2026-12-01; AWS Price List API (AmazonBedrockFoundationModels
+      # us-east-1, 20261203074512) bills post-promo list rates + prompt caching.
       "openai.gpt-5.6-sol":
         enabled: true
         aliases: ["gpt-5.6-sol-bedrock"]
         pricing:
           - threshold: 272_000
-            input: 4.40
-            output: 22.00
-          - threshold: 0 # Fallback for prompts > 272k input tokens
-            input: 8.80
+            input: 5.50
             output: 33.00
+            cache_read: 0.55
+            cache_write: 6.875
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 11.00
+            output: 49.50
+            cache_read: 1.10
+            cache_write: 13.75
       "openai.gpt-5.6-terra":
         enabled: true
         aliases: ["gpt-5.6-terra-bedrock"]
@@ -2216,6 +2516,38 @@ providers:
           - threshold: 0 # Fallback for prompts > 272k input tokens
             input: 2.20
             output: 8.25
+      # GPT-6.2 Astra / Sol (Bedrock launch 2026-11-17, audit-11-23-2026):
+      # Mantle in-Region (us-east-1 only) = OpenAI list +10%, >272K tier at
+      # 2x / 1.5x; the cards print In-Region cache rates (Astra $0.44 read /
+      # $11.00 write, Sol $0.11 / $2.75, both 2x >272K), encoded here.
+      "openai.gpt-6.2-astra":
+        enabled: true
+        aliases: ["gpt-6.2-astra-bedrock"]
+        pricing:
+          - threshold: 272_000
+            input: 8.80
+            output: 44.00
+            cache_read: 0.44
+            cache_write: 11.00
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 17.60
+            output: 66.00
+            cache_read: 0.88
+            cache_write: 22.00
+      "openai.gpt-6.2-sol":
+        enabled: true
+        aliases: ["gpt-6.2-sol-bedrock"]
+        pricing:
+          - threshold: 272_000
+            input: 2.20
+            output: 11.00
+            cache_read: 0.11
+            cache_write: 2.75
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 4.40
+            output: 16.50
+            cache_read: 0.22
+            cache_write: 5.50
       # Daybreak Red: GPT-5.6 Cyber (Bedrock launch 2026-08-12). Mantle-only,
       # us-east-2, no geo/global inference profiles; gated behind OpenAI Trusted
       # Access for Cyber. The AWS card (audit-09-21-2026) publishes a 272K
@@ -2242,6 +2574,51 @@ providers:
           - threshold: 0 # Fallback for prompts > 272k input tokens
             input: 8.80
             output: 33.00
+      # Daybreak 6th-gen OpenAI models on Bedrock Mantle (launched 2026-12-01,
+      # us-east-1 In-Region rates + prompt caching verified via AWS model cards
+      # and AWS Price List API AmazonBedrockFoundationModels 20261203074512).
+      "openai.gpt-6-cyber":
+        enabled: true
+        aliases: ["gpt-6-cyber-bedrock"]
+        pricing:
+          - threshold: 272_000
+            input: 22.00
+            output: 110.00
+            cache_read: 2.20
+            cache_write: 27.50
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 44.00
+            output: 165.00
+            cache_read: 4.40
+            cache_write: 55.00
+      "openai.gpt-daybreak-blue-6-sol":
+        enabled: true
+        aliases: ["gpt-daybreak-blue-6-sol-bedrock"]
+        pricing:
+          - threshold: 272_000
+            input: 2.20
+            output: 11.00
+            cache_read: 0.22
+            cache_write: 2.75
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 4.40
+            output: 16.50
+            cache_read: 0.44
+            cache_write: 5.50
+      "openai.gpt-daybreak-blue-6-luna":
+        enabled: true
+        aliases: ["gpt-daybreak-blue-6-luna-bedrock"]
+        pricing:
+          - threshold: 272_000
+            input: 0.11
+            output: 0.55
+            cache_read: 0.011
+            cache_write: 0.1375
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 0.22
+            output: 0.825
+            cache_read: 0.022
+            cache_write: 0.275
       # Mantle Anthropic endpoints are in-region, so the 10% regional premium
       # applies (mirrors the matching bedrock SKUs above).
       # Legacy on AWS since 2026-10-08 (EOL 2027-04-08), mirroring the bedrock
@@ -2345,12 +2722,31 @@ providers:
       burst_requests: 100
 
     models:
+      # Gemini 4 Neon (GA 2026-11-18, audit-11-23-2026): "frontier-level
+      # intelligence with fast end-to-end task completion", slotted between
+      # Hydrogen and Carbon. Flat pricing, no prompt-length tier, no promo:
+      # pricing page "$3.00" input / "$15.00" output (including thinking) /
+      # context caching "$0.15" (implicit only). Not on the Free tier. Limits
+      # copied from gemini-4-carbon.
+      "gemini-4-neon":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 5_000_000
+          requests_per_minute: 1_000
+          tokens_per_day: 120_000_000
+          requests_per_day: 1_440_000
+          burst_tokens: 500_000
+          burst_requests: 100
+        pricing:
+          input: 3.00
+          output: 15.00
+          cache_read: 0.15
       # Gemini 4 Carbon (GA 2026-11-10, audit-11-16-2026): "our most capable
-      # reasoning model". Flat pricing, no prompt-length tier. Pricing page:
-      # "$2.00 through November 30, 2026. $4.00 starting December 1, 2026" /
-      # "$10.00 ... $20.00"; context caching "$0.10 ... $0.20 starting
-      # December 1, 2026" (implicit caching only). List rates encoded. Not on
-      # the Free tier. Limits copied from gemini-4-argon.
+      # reasoning model". Flat pricing, no prompt-length tier. The $2/$10
+      # introductory promo ended 2026-11-30; list rates ($4.00/$20.00, implicit
+      # context caching $0.20) are live as of 2026-12-01. Not on the Free tier.
+      # Limits copied from gemini-4-argon.
       "gemini-4-carbon":
         enabled: true
         aliases: []
@@ -2383,12 +2779,14 @@ providers:
           output: 7.50
           cache_read: 0.075
       # Flagship reasoning model (GA 2026-10-13). Flat pricing, no prompt-length
-      # tier. Introductory 2.00/10.00 through 2026-11-30; the 4.00/20.00 list
-      # rate below applies from 2026-12-01 and is what we encode (context
-      # caching likewise 0.20 list vs 0.10 introductory). Limits copied
+      # tier. Introductory 2.00/10.00 promo ended 2026-11-30; list 4.00/20.00
+      # (cache_read 0.20) is live from 2026-12-01. Deprecated 2026-12-01 with
+      # shutdown 2026-12-15 (auto-routes to gemini-4-carbon). Limits copied
       # from gemini-3.1-pro pending a vendor quota page for this id.
       "gemini-4-argon":
         enabled: true
+        deprecated: true # announced 2026-12-01; vendor shutdown 2026-12-15 (auto-routes to gemini-4-carbon)
+        replacement: "gemini-4-carbon"
         aliases: []
         limits:
           tokens_per_minute: 5_000_000
@@ -2542,55 +2940,10 @@ providers:
           input: 0.25
           output: 1.50
           cache_read: 0.025
-      # Gemini 2.5 series: served only to projects that already used them (new
-      # projects get 404). Deprecations page (read 2026-11-09): effective
-      # 2026-12-01 API requests to gemini-2.5-pro auto-route to gemini-3.8-flash
-      # and gemini-2.5-flash to gemini-3.5-flash-lite, billed at the
-      # replacement's rates; gemini-2.5-flash-lite "is not deprecated and
-      # remains available until further notice". The 2.5 rates below stay
-      # encoded until the ids actually route away.
-      "gemini-2.5-pro":
-        enabled: true
-        deprecated: true # vendor shutdown 2026-12-01; auto-routes to gemini-3.8-flash
-        replacement: "gemini-3.8-flash"
-        aliases: ["gemini-pro-2.5", "gemini-2-5-pro"]
-        limits:
-          tokens_per_minute: 5_000_000
-          requests_per_minute: 1_000
-          tokens_per_day: 120_000_000
-          requests_per_day: 1_440_000
-          burst_tokens: 500_000
-          burst_requests: 100
-        pricing:
-          - threshold: 200_000
-            input: 1.25
-            output: 10.00
-            cache_read: 0.125
-          - threshold: 0 # Fallback for prompts > 200k tokens
-            input: 2.50
-            output: 15.00
-            cache_read: 0.25
-      "gemini-2.5-flash":
-        enabled: true
-        deprecated: true # vendor shutdown 2026-12-01; auto-routes to gemini-3.5-flash-lite
-        replacement: "gemini-3.5-flash-lite"
-        aliases:
-          [
-            "gemini-flash-2.5",
-            "gemini-2-5-flash",
-            "gemini-2.5-flash-preview-05-20",
-          ]
-        limits:
-          tokens_per_minute: 3_000_000
-          requests_per_minute: 2_000
-          tokens_per_day: 72_000_000
-          requests_per_day: 2_880_000
-          burst_tokens: 300_000
-          burst_requests: 200
-        pricing:
-          input: 0.30
-          output: 2.50
-          cache_read: 0.03
+      # Gemini 2.5 series: gemini-2.5-pro, gemini-2.5-flash, and
+      # gemini-2.5-flash-thinking moved to retired_models.gemini on 2026-12-07
+      # (vendor shutdown date 2026-12-01). gemini-2.5-flash-lite "is not
+      # deprecated and remains available until further notice" (existing users).
       "gemini-2.5-flash-lite":
         enabled: true
         deprecated: true # no vendor shutdown date; legacy, existing users only
@@ -2612,24 +2965,6 @@ providers:
           input: 0.10
           output: 0.40
           cache_read: 0.01
-      # Internal routing id (never an official Google API id); priced as
-      # gemini-2.5-flash, so it follows that model's lifecycle.
-      "gemini-2.5-flash-thinking":
-        enabled: true
-        deprecated: true # follows gemini-2.5-flash (vendor shutdown 2026-12-01)
-        replacement: "gemini-3.5-flash-lite"
-        aliases: ["gemini-flash-2.5-thinking"]
-        limits:
-          tokens_per_minute: 3_000_000
-          requests_per_minute: 2_000
-          tokens_per_day: 72_000_000
-          requests_per_day: 2_880_000
-          burst_tokens: 300_000
-          burst_requests: 200
-        pricing:
-          input: 0.30
-          output: 2.50
-          cache_read: 0.03
 
   # OpenRouter (OpenAI-compatible Chat Completions at /openrouter/api/v1).
   # Model ids are OpenRouter slugs and keep their vendor namespace. Prices are
