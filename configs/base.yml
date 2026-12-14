@@ -272,6 +272,39 @@ retired_models:
       replacement: gpt-5.6-terra
       aliases:
         - o4-mini-2025-04-16
+    # 2026-12-11 shutdown wave (announced 2026-06-11; developers.openai.com/api/docs/deprecations).
+    "gpt-5":
+      retired_date: "2026-12-11"
+      replacement: gpt-6.2-sol
+      aliases:
+        - gpt-5-2025-08-07
+    "gpt-5-mini":
+      retired_date: "2026-12-11"
+      replacement: gpt-6.1-terra
+      aliases:
+        - gpt-5-mini-2025-08-07
+    "gpt-5-nano":
+      retired_date: "2026-12-11"
+      replacement: gpt-6-luna
+      aliases:
+        - gpt-5-nano-2025-08-07
+    "gpt-5-pro":
+      retired_date: "2026-12-11"
+      replacement: gpt-6.2-sol
+      aliases:
+        - gpt-5-pro-2025-08-07
+        - gpt-5-pro-2025-10-06
+    "o3":
+      retired_date: "2026-12-11"
+      replacement: gpt-6.2-sol
+      aliases:
+        - o3-2025-04-16
+    "o3-pro":
+      retired_date: "2026-12-11"
+      replacement: gpt-6.2-sol
+      aliases:
+        - o3-pro-2025-04-16
+        - o3-pro-2025-06-10
   anthropic:
     "claude-sonnet-4-5":
       retired_date: "2026-11-30"
@@ -428,54 +461,6 @@ providers:
       burst_tokens: 45_000
       burst_requests: 500
     models:
-      "gpt-5":
-        enabled: true
-        deprecated: true # snapshot gpt-5-2025-08-07 shuts down 2026-12-11
-        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07 (was gpt-6.1-sol)
-        aliases: ["gpt-5-2025-08-07"]
-        limits:
-          tokens_per_minute: 450_000
-          requests_per_minute: 5_000
-          tokens_per_day: 10_800_000
-          requests_per_day: 7_200_000
-          burst_tokens: 45_000
-          burst_requests: 500
-        pricing:
-          input: 1.25
-          output: 10.00
-          cache_read: 0.125
-      "gpt-5-mini":
-        enabled: true
-        deprecated: true # snapshot gpt-5-mini-2025-08-07 shuts down 2026-12-11
-        replacement: "gpt-6.1-terra" # deprecations page 2026-11-16 (was gpt-5.6-terra)
-        aliases: ["gpt-5-mini-2025-08-07"]
-        limits:
-          tokens_per_minute: 450_000
-          requests_per_minute: 5_000
-          tokens_per_day: 10_800_000
-          requests_per_day: 7_200_000
-          burst_tokens: 45_000
-          burst_requests: 500
-        pricing:
-          input: 0.25
-          output: 2.00
-          cache_read: 0.025
-      "gpt-5-nano":
-        enabled: true
-        deprecated: true # snapshot gpt-5-nano-2025-08-07 shuts down 2026-12-11
-        replacement: "gpt-6-luna" # deprecations page 2026-11-16 (was gpt-5.6-luna)
-        aliases: ["gpt-5-nano-2025-08-07"]
-        limits:
-          tokens_per_minute: 450_000
-          requests_per_minute: 5_000
-          tokens_per_day: 10_800_000
-          requests_per_day: 7_200_000
-          burst_tokens: 45_000
-          burst_requests: 500
-        pricing:
-          input: 0.05
-          output: 0.40
-          cache_read: 0.005
       "gpt-4.1":
         enabled: true
         deprecated: true # vendor shutdown 2027-01-14 (announced 2026-10-14)
@@ -544,37 +529,6 @@ providers:
           input: 0.15
           output: 0.60
           cache_read: 0.075
-      "o3":
-        enabled: true
-        deprecated: true # snapshot o3-2025-04-16 shuts down 2026-12-11
-        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07 (was gpt-6.1-sol)
-        aliases: ["o3-2025-04-16"]
-        limits:
-          tokens_per_minute: 40_000
-          requests_per_minute: 1_000
-          tokens_per_day: 960_000
-          requests_per_day: 1_440_000
-          burst_tokens: 4_000
-          burst_requests: 100
-        pricing:
-          input: 2.00
-          output: 8.00
-          cache_read: 0.50
-      "o3-pro":
-        enabled: true
-        deprecated: true # snapshot o3-pro-2025-06-10 shuts down 2026-12-11
-        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07: gpt-6.2-sol with reasoning.mode: pro (was gpt-6.1-sol)
-        aliases: ["o3-pro-2025-04-16", "o3-pro-2025-06-10"]
-        limits:
-          tokens_per_minute: 40_000
-          requests_per_minute: 1_000
-          tokens_per_day: 960_000
-          requests_per_day: 1_440_000
-          burst_tokens: 4_000
-          burst_requests: 100
-        pricing:
-          input: 20.00
-          output: 80.00
       "gpt-5.4":
         enabled: true
         aliases: ["gpt-5.4-2026-03-05"]
@@ -857,6 +811,31 @@ providers:
       # short-context rate for the full request." Ultrafast (3x through
       # 2027-02-28, then 6x) and background windows (-30%/-40%) are service
       # tiers, not list. Limits mirror gpt-6-astra / gpt-6.1-sol.
+      # GPT-6.3 Astra (released 2026-12-11; developers.openai.com/api/docs/models/gpt-6.3-astra
+      # and pricing.md): Standard <=272K $8/$40, cached $0.40, 30m cache write $10
+      # (12h $20 not modelled); >272K $16/$60, cached $0.80, 30m cache write $20.
+      # Limits mirror gpt-6.2-astra.
+      "gpt-6.3-astra":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 450_000
+          requests_per_minute: 5_000
+          tokens_per_day: 10_800_000
+          requests_per_day: 7_200_000
+          burst_tokens: 45_000
+          burst_requests: 500
+        pricing:
+          - threshold: 272_000
+            input: 8.00
+            output: 40.00
+            cache_read: 0.40
+            cache_write: 10.00
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 16.00
+            output: 60.00
+            cache_read: 0.80
+            cache_write: 20.00
       "gpt-6.2-astra":
         enabled: true
         aliases: []
@@ -1080,21 +1059,6 @@ providers:
           input: 1.25
           output: 10.00
           cache_read: 0.125
-      "gpt-5-pro":
-        enabled: true
-        deprecated: true # snapshot gpt-5-pro-2025-10-06 shuts down 2026-12-11
-        replacement: "gpt-6.2-sol" # deprecations page 2026-12-07: gpt-6.2-sol with reasoning.mode: pro (was gpt-6.1-sol)
-        aliases: ["gpt-5-pro-2025-08-07", "gpt-5-pro-2025-10-06"]
-        limits:
-          tokens_per_minute: 450_000
-          requests_per_minute: 5_000
-          tokens_per_day: 10_800_000
-          requests_per_day: 7_200_000
-          burst_tokens: 45_000
-          burst_requests: 500
-        pricing:
-          input: 15.00
-          output: 120.00
       # Search-specialised GPT-5 SKU behind the web search tool. Token rates from
       # the pricing.md "Specialized" table ("Search | gpt-5-search-api | $1.25 |
       # $0.125 | $10.00"); the per-call web-search tool fee is separate and not
@@ -2125,6 +2089,52 @@ providers:
       # print cache rates (Geo: Astra $0.44 read / $11.00 30-min write, Sol
       # $0.11 / $2.75; Global: $0.40 / $10.00, $0.10 / $2.50; both 2x >272K),
       # so they are encoded here unlike the older OpenAI-on-Bedrock entries.
+      # GPT-6.3 Astra (released 2026-12-11; model-card-openai-gpt-6-3-astra.html
+      # and AWS Price List API version 20261214105736): Geo CRIS (us.) $8.80/$44
+      # <=272K ($0.44 read / $11.00 30m write) and $17.60/$66 >272K ($0.88 / $22);
+      # Global CRIS (global.) $8/$40 ($0.40 / $10) and $16/$60 ($0.80 / $20).
+      "us.openai.gpt-6.3-astra":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 8.80
+            output: 44.00
+            cache_read: 0.44
+            cache_write: 11.00
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 17.60
+            output: 66.00
+            cache_read: 0.88
+            cache_write: 22.00
+      "global.openai.gpt-6.3-astra":
+        enabled: true
+        aliases: []
+        limits:
+          tokens_per_minute: 40_000
+          requests_per_minute: 1_000
+          tokens_per_day: 960_000
+          requests_per_day: 1_440_000
+          burst_tokens: 4_000
+          burst_requests: 100
+        pricing:
+          - threshold: 272_000
+            input: 8.00
+            output: 40.00
+            cache_read: 0.40
+            cache_write: 10.00
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 16.00
+            output: 60.00
+            cache_read: 0.80
+            cache_write: 20.00
       "us.openai.gpt-6.2-astra":
         enabled: true
         aliases: []
@@ -2520,6 +2530,22 @@ providers:
       # Mantle in-Region (us-east-1 only) = OpenAI list +10%, >272K tier at
       # 2x / 1.5x; the cards print In-Region cache rates (Astra $0.44 read /
       # $11.00 write, Sol $0.11 / $2.75, both 2x >272K), encoded here.
+      # GPT-6.3 Astra on bedrock-mantle (us-east-1, released 2026-12-11;
+      # model-card-openai-gpt-6-3-astra.html and AWS Price List API 20261214105736).
+      "openai.gpt-6.3-astra":
+        enabled: true
+        aliases: ["gpt-6.3-astra-bedrock"]
+        pricing:
+          - threshold: 272_000
+            input: 8.80
+            output: 44.00
+            cache_read: 0.44
+            cache_write: 11.00
+          - threshold: 0 # Fallback for prompts > 272k input tokens
+            input: 17.60
+            output: 66.00
+            cache_read: 0.88
+            cache_write: 22.00
       "openai.gpt-6.2-astra":
         enabled: true
         aliases: ["gpt-6.2-astra-bedrock"]
