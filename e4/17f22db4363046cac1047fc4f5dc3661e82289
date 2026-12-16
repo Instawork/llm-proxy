@@ -1,0 +1,14 @@
+.circleci/config.yml
+  h_5abdf3e8240805 10-40,88,121,135,150,214,241,268,293,329
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e417f22db4363046cac1047fc4f5dc3661e82289",
+  "prompts": {},
+  "humans": {
+    "h_5abdf3e8240805": {
+      "author": "Eric Hagman <eric@instawork.com>"
+    }
+  }
+}
