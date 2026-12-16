@@ -12,7 +12,7 @@ This skill targets the Go `llm-proxy` codebase: fan out to readonly subagents, a
 ## Model policy
 
 - Parent session: use **Auto** (`default`) unless the user explicitly picks another model for this review.
-- **Every Task/subagent**: pass `model: composer-2.5-fast` unless the user explicitly requested a different model for this review.
+- **Every Task/subagent**: pass `model: composer-2.5` unless the user explicitly requested a different model for this review.
 
 ## 1. Determine the diff scope
 
@@ -55,7 +55,7 @@ Pass the branch diff and working diff separately to each reviewer so committed b
 
 ## 2. Fan out to parallel review subagents
 
-In a **single message**, launch the following subagent reviewers in parallel. Use `readonly: true`. **Always pass `model: composer-2.5-fast`** on every Task/subagent unless the user explicitly requested a different model for this review. Pass each subagent the exact list of files it owns, the branch diff, and the working diff. Each subagent should return a JSON list of findings with `{file, lines, severity, category, description, suggested_fix}`.
+In a **single message**, launch the following subagent reviewers in parallel. Use `readonly: true`. **Always pass `model: composer-2.5`** on every Task/subagent unless the user explicitly requested a different model for this review. Pass each subagent the exact list of files it owns, the branch diff, and the working diff. Each subagent should return a JSON list of findings with `{file, lines, severity, category, description, suggested_fix}`.
 
 ### Subagent A — General AI-smell pass (all changed files)
 
