@@ -7,6 +7,37 @@ orbs:
 
 # Define reusable commands
 commands:
+  aws-oidc:
+    description: "IH-558: get 1-hour AWS credentials for $AWS_ROLE_ARN from the CircleCI OIDC token (replaces the static circleci key). Skips when the job has no AWS context."
+    steps:
+      - run:
+          name: AWS OIDC auth (IH-558)
+          command: |
+            set +x
+            TOKEN="${CIRCLE_OIDC_TOKEN_V2:-${CIRCLE_OIDC_TOKEN:-}}"
+            if [ -z "${AWS_ROLE_ARN:-}" ] || [ -z "$TOKEN" ] || [ -n "${AWS_PROFILE:-}" ]; then
+              echo "No AWS_ROLE_ARN/OIDC token (or AWS_PROFILE is set) in this job; skipping AWS OIDC auth."
+              exit 0
+            fi
+            RESP=$(curl -sS -X POST https://sts.amazonaws.com/ \
+              --data-urlencode "Action=AssumeRoleWithWebIdentity" \
+              --data-urlencode "Version=2011-06-15" \
+              --data-urlencode "DurationSeconds=3600" \
+              --data-urlencode "RoleArn=${AWS_ROLE_ARN}" \
+              --data-urlencode "RoleSessionName=circleci-${CIRCLE_PROJECT_REPONAME}-${CIRCLE_BUILD_NUM}" \
+              --data-urlencode "WebIdentityToken=${TOKEN}")
+            get() { echo "$RESP" | sed -n "s:.*<$1>\([^<]*\)</$1>.*:\1:p" | head -1; }
+            if [ -z "$(get AccessKeyId)" ]; then
+              echo "AssumeRoleWithWebIdentity failed: $(get Code) $(get Message)" >&2
+              exit 1
+            fi
+            {
+              echo "export AWS_ACCESS_KEY_ID='$(get AccessKeyId)'"
+              echo "export AWS_SECRET_ACCESS_KEY='$(get SecretAccessKey)'"
+              echo "export AWS_SESSION_TOKEN='$(get SessionToken)'"
+            } >> "$BASH_ENV"
+            echo "Assumed $(get Arn)"
+
   setup_go_environment:
     description: "Set up Go environment and dependencies"
     steps:
@@ -54,6 +85,7 @@ jobs:
       - image: cimg/base:stable
     working_directory: ~/llm-proxy
     steps:
+      - aws-oidc
       - setup_go_environment
       - run:
           name: Run go vet
@@ -86,6 +118,7 @@ jobs:
       - image: cimg/base:stable
     working_directory: ~/llm-proxy
     steps:
+      - aws-oidc
       - setup_go_environment
       - run:
           name: Run config validator
@@ -99,6 +132,7 @@ jobs:
       - image: cimg/base:stable
     working_directory: ~/llm-proxy
     steps:
+      - aws-oidc
       - setup_go_environment
       - run:
           name: Run integration tests
@@ -113,6 +147,7 @@ jobs:
       image: ubuntu-2204:current
     working_directory: ~/llm-proxy
     steps:
+      - aws-oidc
       - checkout
       - go/install:
           version: "1.27.3"
@@ -176,6 +211,7 @@ jobs:
       - image: cimg/base:stable
     working_directory: ~/llm-proxy
     steps:
+      - aws-oidc
       - checkout
       - setup_remote_docker:
           docker_layer_caching: true
@@ -202,6 +238,7 @@ jobs:
     environment:
       AWS_ECR_REPOSITORY_NAME: ocr-gate
     steps:
+      - aws-oidc
       - checkout
       - setup_remote_docker:
           docker_layer_caching: true
@@ -228,6 +265,7 @@ jobs:
     environment:
       AWS_ECR_REPOSITORY_NAME: llm-proxy-presidio
     steps:
+      - aws-oidc
       - checkout
       - setup_remote_docker:
           docker_layer_caching: true
@@ -252,6 +290,7 @@ jobs:
     docker:
       - image: cimg/python:3.11.8
     steps:
+      - aws-oidc
       - checkout
       - add_ssh_keys
       - attach_workspace:
@@ -287,6 +326,7 @@ jobs:
     docker:
       - image: cimg/python:3.11.8
     steps:
+      - aws-oidc
       - checkout
       - add_ssh_keys
       - run:
