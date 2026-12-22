@@ -15,6 +15,12 @@ commands:
           command: |
             set +x
             TOKEN="${CIRCLE_OIDC_TOKEN_V2:-${CIRCLE_OIDC_TOKEN:-}}"
+            # IH-558: on branches other than main, use the limited role once AWS_PR_ROLE_ARN is set in
+            # the project settings. Unset: no change. Tags have no CIRCLE_BRANCH and keep the deploy role.
+            if [ -n "${AWS_PR_ROLE_ARN:-}" ] && [ "${CIRCLE_BRANCH:-main}" != "main" ] && \
+               [ "${AWS_ROLE_ARN:-}" = "arn:aws:iam::183605072238:role/CircleCI-Deploy" ]; then
+              AWS_ROLE_ARN="$AWS_PR_ROLE_ARN"
+            fi
             if [ -z "${AWS_ROLE_ARN:-}" ] || [ -z "$TOKEN" ] || [ -n "${AWS_PROFILE:-}" ]; then
               echo "No AWS_ROLE_ARN/OIDC token (or AWS_PROFILE is set) in this job; skipping AWS OIDC auth."
               exit 0
